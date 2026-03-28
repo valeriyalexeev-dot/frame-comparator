@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Фрейм-Компаратор · 2026-03-28</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #faf8f5;
+      --dark: #1a1a1a;
+      --gray: #6b6b6b;
+      --light-gray: #e8e5e0;
+      --accent: #c0392b;
+      --russia-pro: #1a6b3a;
+      --russia-contra: #8b1a1a;
+      --russia-bg: #f5f0f8;
+      --russia-border: #7c5c8e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* HEADER */
+    .masthead {
+      text-align: center;
+      padding: 2.5rem 1rem 1.5rem;
+      border-bottom: 3px double var(--dark);
+      margin-bottom: 0.5rem;
+    }
+    .masthead-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 900;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .masthead-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--gray);
+      margin-top: 0.5rem;
+      letter-spacing: 0.04em;
+    }
+    .masthead-date {
+      font-size: 0.95rem;
+      color: var(--gray);
+      margin-top: 0.3rem;
+      font-weight: 300;
+      text-transform: capitalize;
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--light-gray);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--gray);
+      flex-wrap: wrap;
+    }
+    .stat { display: flex; align-items: center; gap: 0.3rem; }
+    .stat-num { font-weight: 500; color: var(--dark); }
+
+    /* MAIN */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+    }
+
+    /* REGION SECTION */
+    .region-section { margin-bottom: 2.5rem; }
+    .region-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--dark);
+      margin-bottom: 1.5rem;
+    }
+
+    /* EVENT */
+    .event {
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--light-gray);
+    }
+    .event:last-child { border-bottom: none; }
+    .event-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .region-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .signal-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.62rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    .event-headline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+    .event-summary {
+      font-size: 0.95rem;
+      color: var(--gray);
+      margin-bottom: 1rem;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    /* FRAMES GRID */
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .frame {
+      padding: 1rem;
+      border-radius: 4px;
+      transition: box-shadow 0.2s;
+    }
+    .frame:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .frame-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .camp-badge {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.58rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .frame-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--gray);
+    }
+    .frame-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin-bottom: 0.5rem;
+    }
+    .frame-sources {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+    }
+    .source-link {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .source-link:hover { text-decoration: underline; }
+
+    /* RUSSIA BLOCK */
+    .russia-block {
+      margin-top: 0.75rem;
+      border: 1px solid #c9b3d9;
+      border-left: 4px solid var(--russia-border);
+      border-radius: 4px;
+      background: var(--russia-bg);
+      padding: 0.85rem 1rem;
+    }
+    .russia-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .russia-flag { font-size: 1rem; }
+    .russia-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--russia-border);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .russia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+    }
+    .russia-pro, .russia-contra {
+      padding: 0.6rem 0.75rem;
+      border-radius: 3px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+    .russia-pro {
+      background: #edfaf3;
+      border-left: 3px solid var(--russia-pro);
+    }
+    .russia-contra {
+      background: #fdf0ef;
+      border-left: 3px solid var(--russia-contra);
+    }
+    .russia-label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+    .pro-label { color: var(--russia-pro); }
+    .contra-label { color: var(--russia-contra); }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 3px double var(--dark);
+      margin-top: 2rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--gray);
+    }
+    .footer a { color: var(--gray); }
+
+    /* MOBILE */
+    @media (max-width: 640px) {
+      .masthead { padding: 1.5rem 0.75rem 1rem; }
+      .container { padding: 1rem 0.75rem; }
+      .frames-grid { grid-template-columns: 1fr; }
+      .russia-grid { grid-template-columns: 1fr; }
+      .event-headline { font-size: 1.15rem; }
+      .stats-bar { gap: 1rem; }
+    }
+
+    /* DARK MODE */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --cream: #1a1a1a;
+        --dark: #e8e5e0;
+        --gray: #9a9a9a;
+        --light-gray: #333;
+        --russia-bg: #1e1826;
+      }
+      .frame { background-color: #222 !important; }
+      .russia-pro { background: #0d2018 !important; }
+      .russia-contra { background: #2a0d0d !important; }
+    }
+
+    /* PRINT */
+    @media print {
+      .masthead { border-bottom: 2px solid #000; }
+      .frame, .russia-block { break-inside: avoid; }
+      body { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <h1 class="masthead-title">Фрейм-Компаратор</h1>
+    <p class="masthead-sub">Как разные медиа видят одно и то же событие</p>
+    <p class="masthead-date">суббота, 28 марта 2026 г.</p>
+  </header>
+
+  <div class="stats-bar">
+    <span class="stat"><span class="stat-num">21</span>&nbsp;событие</span>
+    <span class="stat"><span class="stat-num">68</span>&nbsp;фреймов</span>
+    <span class="stat"><span class="stat-num">110</span>&nbsp;источников</span>
+    <span class="stat"><span class="stat-num">5</span>&nbsp;регионов</span>
+  </div>
+
+  <main class="container">
+
+      <section class="region-section">
+        <h2 class="region-title">🇷🇺 Россия</h2>
+
+    <article class="event" id="event-russia-0">
+      <div class="event-meta">
+        <span class="region-badge">🇷🇺 Россия</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Россия начала весеннее наступление: 948 дронов за сутки по Украине</h2>
+      <p class="event-summary">Россия нанесла один из крупнейших воздушных ударов с начала войны — 948 дронов за 24 часа, обозначив начало весеннего наступления. За неделю запущено более 1 550 дронов и 1 260 управляемых авиабомб. Повреждён объект всемирного наследия ЮНЕСКО во Львове.</p>
+      <div class="frames-grid">
+
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / NY Post</span>
+      </div>
+      <p class="frame-text">Россия наращивает агрессию, пока администрация Трампа отвлечена Ираном. Перенаправление систем Patriot на Ближний Восток ослабляет ПВО Украины — Зеленский предупреждает о дефиците ракет. Необходимо сохранять давление на Москву.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/category/world/conflicts/ukraine" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">PBS NewsHour / Al Jazeera</span>
+      </div>
+      <p class="frame-text">Иранская война отвлекла мировое внимание от крупнейшего конфликта в Европе со времён Второй мировой. Россия эксплуатирует момент: пока США перебрасывают Patriot на Ближний Восток, Кремль начинает масштабное наступление на пятом году войны.</p>
+      <div class="frame-sources"><a href="https://www.pbs.org/newshour/world/iran-war-deflects-attention-from-ukraine-as-an-emboldened-russia-starts-spring-offensive" target="_blank" rel="noopener noreferrer" class="source-link">PBS NewsHour</a> &middot; <a href="https://www.aljazeera.com/news/2026/3/24/russia-hits-ukraine-with-deadly-daytime-barrage-as-spring-offensive-starts" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Russia Matters / Moscow Times</span>
+      </div>
+      <p class="frame-text">Пятый год полномасштабной войны — самая длительная непрерывная крупная война России с XVIII века. Оценка потерь: ~1 000 000 российских военных (убитые и раненые), 250–300 тыс. украинских. Россия контролирует ~20% территории Украины.</p>
+      <div class="frame-sources"><a href="https://www.russiamatters.org/news/russia-ukraine-war-report-card/russia-ukraine-war-report-card-march-25-2026" target="_blank" rel="noopener noreferrer" class="source-link">Russia Matters</a> &middot; <a href="https://www.themoscowtimes.com/2026/03/03/russias-war-on-ukraine-isnt-at-a-stalemate-its-in-unstable-equilibrium-a92109" target="_blank" rel="noopener noreferrer" class="source-link">Moscow Times</a></div>
+    </div>
+      </div>
+    </article>
+
+    <article class="event" id="event-russia-1">
+      <div class="event-meta">
+        <span class="region-badge">🇷🇺 Россия</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">США ослабили нефтяные санкции против России на фоне иранского кризиса</h2>
+      <p class="event-summary">Администрация Трампа частично сняла санкции с российской нефти, чтобы компенсировать дефицит поставок из-за войны в Иране. Зеленский предупредил, что это даст России ~$10 млрд на продолжение войны. ЕС резко осудил решение.</p>
+      <div class="frames-grid">
+
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox Business / WSJ</span>
+      </div>
+      <p class="frame-text">Прагматичное решение: при нефти выше $108 за баррель американские потребители нуждаются в дополнительных поставках. Энергетическая безопасность Америки важнее символических санкций. Россия всё равно продавала нефть через теневой флот.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/category/politics/energy" target="_blank" rel="noopener noreferrer" class="source-link">Fox Business</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">NPR / Washington Post</span>
+      </div>
+      <p class="frame-text">Ослабление санкций — подарок Путину: Россия увеличила продажи нефти и направит доходы на закупку оружия. Трамп фактически финансирует российскую военную машину, чтобы компенсировать последствия собственной войны в Иране.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/2026/3/13/ukraine-eu-allies-slam-us-decision-to-roll-back-russia-oil-sanctions" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Al Jazeera / Euronews</span>
+      </div>
+      <p class="frame-text">Глава Евросовета Коста назвал решение «крайне тревожным». Канцлер Германии Мерц: «Ослабление санкций сейчас, по любой причине — ошибка». Украина и ЕС единогласно осудили шаг как подрыв международной коалиции давления на Россию.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/2026/3/13/ukraine-eu-allies-slam-us-decision-to-roll-back-russia-oil-sanctions" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a> &middot; <a href="https://www.aljazeera.com/news/2026/3/14/eu-sanctions-against-russia-renewed-amid-deadly-attacks-on-ukraine" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+    </article>
+
+    <article class="event" id="event-russia-2">
+      <div class="event-meta">
+        <span class="region-badge">🇷🇺 Россия</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">Мирные переговоры в тупике: Кремль заявляет о готовности к новому раунду</h2>
+      <p class="event-summary">Кремль сообщил о контактах с США по подготовке нового раунда переговоров по Украине. Последняя встреча делегаций в Женеве в феврале не принесла результата. Москва отказывается отдавать захваченные территории, Киев — соглашаться без их возврата.</p>
+      <div class="frames-grid">
+
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / Breitbart</span>
+      </div>
+      <p class="frame-text">Трамп демонстрирует готовность завершить войну через прагматичную дипломатию. Зеленскому нужно проявить гибкость — бесконечная война не в интересах Америки. 67% самих россиян поддерживают начало переговоров.</p>
+      <div class="frame-sources"><a href="https://www.usnews.com/news/world/articles/2026-03-26/russia-says-it-hopes-for-new-round-of-ukraine-talks-with-us-as-soon-as-conditions-allow" target="_blank" rel="noopener noreferrer" class="source-link">US News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">CNN / NYT</span>
+      </div>
+      <p class="frame-text">Россия затягивает переговоры, одновременно наращивая наступление — классическая тактика «говорить и стрелять». 70% украинцев не верят, что текущие переговоры приведут к прочному миру. 57% категорически против отвода войск из Донбасса.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/2026/3/22/ukraines-zelenskyy-urges-allies-to-pressure-russia-ahead-of-us-talks" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Russia Matters / RAND</span>
+      </div>
+      <p class="frame-text">Позиции сторон несовместимы: Москва требует признания Донбасса, отказа Украины от НАТО и снятия санкций. Украина отвергает все три условия. Эскалационные риски обострились — от «непреднамеренной» к «преднамеренной» эскалации, включая прямой конфликт с НАТО.</p>
+      <div class="frame-sources"><a href="https://www.russiamatters.org/news/russia-review/russia-review-feb-27-march-6-2026" target="_blank" rel="noopener noreferrer" class="source-link">Russia Matters</a> &middot; <a href="https://www.rand.org/pubs/commentary/2026/02/the-war-is-coming-home-to-russia.html" target="_blank" rel="noopener noreferrer" class="source-link">RAND</a></div>
+    </div>
+      </div>
+    </article>
+
+    <article class="event" id="event-russia-3">
+      <div class="event-meta">
+        <span class="region-badge">🇷🇺 Россия</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">Теневой флот России под ударом: Франция захватила танкер, СПГ-танкер затонул</h2>
+      <p class="event-summary">ВМС Франции перехватили нефтяной танкер из российского теневого флота в Средиземном море. СПГ-танкер проекта «Арктик СПГ-2» затонул у побережья Ливии после взрывов — Москва обвиняет украинские морские дроны. Это первая потеря СПГ-танкера в истории.</p>
+      <div class="frames-grid">
+
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / Daily Wire</span>
+      </div>
+      <p class="frame-text">Теневой флот — доказательство того, что санкции не работают в полной мере. Гибель СПГ-танкера поднимает вопросы экологической безопасности. Если Украина атакует торговые суда — это опасный прецедент, угрожающий свободе мореплавания.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/category/world/conflicts/ukraine" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">CNN / Guardian</span>
+      </div>
+      <p class="frame-text">Захват танкера Францией — редкий пример реального правоприменения санкций. Россия годами обходила ограничения через флот из сотен старых судов без надлежащего страхования, создавая экологическую угрозу. Теперь Европа наконец действует.</p>
+      <div class="frame-sources"><a href="https://www.themoscowtimes.com/2026/01/02/russias-economy-in-2026-more-war-slower-growth-and-higher-taxes-a91579" target="_blank" rel="noopener noreferrer" class="source-link">Moscow Times</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Reuters / Bloomberg</span>
+      </div>
+      <p class="frame-text">Теневой флот помог России экспортировать нефть, несмотря на западные санкции. ЕС включил 9 новых фигурантов дела о Буче и 4 пропагандистов в санкционные списки. Военные расходы России достигли 8% ВВП — экономика движется к стагнации в 2026 году.</p>
+      <div class="frame-sources"><a href="https://www.consilium.europa.eu/en/policies/sanctions-against-russia/timeline-sanctions-against-russia/" target="_blank" rel="noopener noreferrer" class="source-link">EU Council</a> &middot; <a href="https://www.statista.com/topics/10518/sanctions-on-russia-over-the-war-in-ukraine/" target="_blank" rel="noopener noreferrer" class="source-link">Statista</a></div>
+    </div>
+      </div>
+    </article>
+      </section>
+
+      <section class="region-section">
+        <h2 class="region-title">🇺🇸 США</h2>
+        
+    <article class="event" id="event-0">
+      <div class="event-meta">
+        <span class="region-badge">🇺🇸 США</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Шатдаун DHS углубляется: Сенат и Палата приняли конкурирующие законопроекты</h2>
+      <p class="event-summary">Сенат единогласно принял законопроект о финансировании DHS без ICE и CBP, но Палата представителей его отклонила и приняла собственную восьминедельную меру. Процент невыходов сотрудников TSA превышает 11% по стране после пропущенных зарплат.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / NY Post</span>
+      </div>
+      <p class="frame-text">Республиканцы Палаты твёрдо стоят за финансирование пограничной безопасности, отказываясь уступить требованиям демократов дефинансировать ICE. Законопроект Сената — капитуляция, которая оставит границу незащищённой. Трамп издал экстренную директиву для выплаты зарплат агентам TSA.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/politics/dhs-shutdown-breakthrough-comes-cost-republicans-funding-fights-nears-end" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a> &middot; <a href="https://nypost.com/tag/department-of-homeland-security/" target="_blank" rel="noopener noreferrer" class="source-link">NY Post</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">NPR / Washington Post</span>
+      </div>
+      <p class="frame-text">Шатдаун DHS обнажает дисфункцию республиканского Конгресса: пассажиры ждут в аэропортах часами. Демократы настаивают, что финансирование ICE должно зависеть от реформы миграционного правоприменения после агрессивных рейдов против общин.</p>
+      <div class="frame-sources"><a href="https://www.npr.org/2026/03/27/g-s1-115433/up-first-newsletter-dhs-funding-iran-strait-of-hormuz-cpac" target="_blank" rel="noopener noreferrer" class="source-link">NPR</a> &middot; <a href="https://www.washingtonpost.com/politics/2026/03/27/dhs-funding-house-tsa/" target="_blank" rel="noopener noreferrer" class="source-link">Washington Post</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">NBC News / CNN</span>
+      </div>
+      <p class="frame-text">Частичный шатдаун американского правительства вызывает хаос в аэропортах: агенты TSA работают без зарплаты. Противостояние отражает глубокие политические расколы вокруг миграционной политики в США.</p>
+      <div class="frame-sources"><a href="https://www.nbcnews.com/politics/congress/senate-agrees-fund-dhs-ice-border-patrol-bid-shutdown-tsa-pay-delays-rcna265108" target="_blank" rel="noopener noreferrer" class="source-link">NBC News</a> &middot; <a href="https://rollcall.com/2026/03/27/house-gop-rejects-bipartisan-senate-bill-to-end-dhs-shutdown/" target="_blank" rel="noopener noreferrer" class="source-link">Roll Call</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Дисфункция американских институтов отвлекает Вашингтон от внешней политики и снижает внутриполитическое давление на другие страны. Хаос в миграционной политике ослабляет привлекательность американской модели.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Коллапс американского погранконтроля теоретически может усилить давление на Конгресс с требованием консолидации бюджета и жёсткого курса, что ужесточит позицию США по санкциям.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-1">
+      <div class="event-meta">
+        <span class="region-badge">🇺🇸 США</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Трамп угрожает Кубе: «Они следующие»</h2>
+      <p class="event-summary">Президент Трамп намекнул на военные действия против Кубы на саммите FII Priority в Майами: «Я создал эту великую армию... иногда её нужно использовать». Заявление прозвучало на фоне операций в Иране и Венесуэле.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / Breitbart</span>
+      </div>
+      <p class="frame-text">Трамп демонстрирует американскую силу, сигнализируя, что эпоха терпимости к коммунистическим режимам в Западном полушарии закончена. Жёсткая позиция по Кубе отвечает повестке свободы для Латинской Америки.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/politics" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">CNN / Democracy Now</span>
+      </div>
+      <p class="frame-text">Бряцание оружием в адрес Кубы вызывает тревогу по поводу бесконтрольных военных полномочий президента и перспективы ещё одного конфликта. Критики спрашивают, консультировался ли Трамп с Конгрессом, и предупреждают об имперском перенапряжении.</p>
+      <div class="frame-sources"><a href="https://www.democracynow.org/2026/3/27/headlines" target="_blank" rel="noopener noreferrer" class="source-link">Democracy Now</a> &middot; <a href="https://www.cnn.com/2026/03/27/politics/live-news/trump-administration-news" target="_blank" rel="noopener noreferrer" class="source-link">CNN</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Al Jazeera / Reuters</span>
+      </div>
+      <p class="frame-text">Угрозы Трампа Кубе вызывают международную обеспокоенность: США уже ведут военные операции в Иране и Венесуэле одновременно. Латиноамериканские страны выражают тревогу по поводу эскалации американского интервенционизма.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Угрозы Кубе усиливают антиамериканские настроения в Латинской Америке и дают России повод переосмыслить партнёрство с Гаваной как символический актив.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Американское военное давление на Кубу создаёт нестабильность вблизи российских союзников в регионе и потенциально втягивает Москву в нежелательные дипломатические коллизии.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-2">
+      <div class="event-meta">
+        <span class="region-badge">🇺🇸 США</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Фондовый рынок обвалился: Dow Jones вошёл в зону коррекции</h2>
+      <p class="event-summary">Dow упал на 793 пункта (1,73%) на фоне роста цен на энергоносители из-за войны в Иране и страхов стагфляции. S&amp;P 500 достиг семимесячного минимума. Трейдеры оценивают вероятность повышения ставки ФРС до конца года в 52%.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox Business / CNBC</span>
+      </div>
+      <p class="frame-text">Волатильность рынков — временное следствие необходимых действий против Ирана. Фундаментальные показатели американской экономики остаются сильными, а усилия по энергетической независимости в конечном итоге стабилизируют цены.</p>
+      <div class="frame-sources"><a href="https://www.cnbc.com/2026/03/26/stock-market-today-live-updates.html" target="_blank" rel="noopener noreferrer" class="source-link">CNBC</a> &middot; <a href="https://www.thestreet.com/investing/stocks/stock-market-today-mar-27-2026-updates" target="_blank" rel="noopener noreferrer" class="source-link">TheStreet</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">CNN Business / NPR</span>
+      </div>
+      <p class="frame-text">Обвал рынка обнажает экономическую цену военного авантюризма Трампа в Иране. Рост цен на энергоносители и стагфляция подрывают покупательную способность американских домохозяйств. ФРС может быть вынуждена повысить ставки.</p>
+      <div class="frame-sources"><a href="https://www.cnn.com/2026/03/27/investing/us-stocks-iran" target="_blank" rel="noopener noreferrer" class="source-link">CNN Business</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Reuters / Investing.com</span>
+      </div>
+      <p class="frame-text">Мировые рынки содрогаются от ближневосточного конфликта. Южная Корея объявила экономическое ЧП, Япония задействовала госрезервы нефти, Филиппины располагают запасом топлива лишь на 40 дней. ОЭСР повысила прогноз инфляции G20 на 1,2 п.п.</p>
+      <div class="frame-sources"><a href="https://www.investing.com/news/economy-news/stock-indexes-bond-prices-fall-as-iran-crisis-pushes-oil-to-108-4583389" target="_blank" rel="noopener noreferrer" class="source-link">Investing.com</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Нефть выше $108 при частичном снятии санкций — возможность пополнить бюджет. Дестабилизация западных рынков ослабляет экономическое давление на Россию.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Падение западных рынков снижает глобальный спрос и может потянуть вниз цены на нефть при восстановлении Ормуза. Стагфляция в США замедляет возможные переговоры об урегулировании.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-3">
+      <div class="event-meta">
+        <span class="region-badge">🇺🇸 США</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">Мадуро в суде США: судья сомневается в основаниях для блокировки оплаты защиты</h2>
+      <p class="event-summary">Федеральный судья США потребовал от администрации Трампа обосновать запрет Венесуэле оплачивать юридическую защиту бывшего президента Мадуро по делу о наркоторговле в Нью-Йорке.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / Daily Wire</span>
+      </div>
+      <p class="frame-text">Уголовное преследование Мадуро демонстрирует решимость Америки привлекать к ответственности диктаторов-наркоторговцев. Ему не должно быть позволено использовать награбленные средства режима для оплаты адвокатов.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/politics" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">NPR / NYT</span>
+      </div>
+      <p class="frame-text">Хотя преследование Мадуро обоснованно, вопросы о блокировке суверенных выплат на защиту поднимают проблемы надлежащей правовой процедуры. Дело проверяет пределы исполнительной власти в отношении иностранных лидеров.</p>
+      <div class="frame-sources"><a href="https://www.npr.org/sections/national/" target="_blank" rel="noopener noreferrer" class="source-link">NPR</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Al Jazeera / Reuters</span>
+      </div>
+      <p class="frame-text">Суд над Мадуро в Нью-Йорке вызвал резкую критику латиноамериканских правительств, которые видят в этом опасный прецедент экстерриториальной юрисдикции и смены режимов через судебную систему США.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Дело Мадуро показывает, что США экстерриториально преследуют иностранных лидеров, что укрепляет нарратив о политически мотивированном правосудии и помогает Москве защищать собственных фигурантов.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Успешный прецедент — арест и осуждение действующего лидера — может быть воспринят как сигнал другим руководителям, сотрудничающим с Россией.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-4">
+      <div class="event-meta">
+        <span class="region-badge">🇺🇸 США</span>
+        <span class="signal-badge" style="background:#2ecc71;color:#fff;">НОВОЕ</span>
+      </div>
+      <h2 class="event-headline">Подпись Трампа появится на всех новых долларовых купюрах</h2>
+      <p class="event-summary">Министерство финансов объявило о размещении подписи Трампа на всех новых бумажных купюрах начиная с $100 в июне — впервые за 165-летнюю историю печати денег. Министр Бессент связал решение с 250-летием США.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / Treasury</span>
+      </div>
+      <p class="frame-text">Подпись президента на валюте — историческое первенство и естественное признание лидерства в год 250-летия Америки. Министр Бессент назвал это началом «Золотого века».</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/politics/treasury-place-trumps-signature-paper-currency-mark-us-250th-anniversary" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a> &middot; <a href="https://home.treasury.gov/news/press-releases/sb0425" target="_blank" rel="noopener noreferrer" class="source-link">US Treasury</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">CNN / NBC News</span>
+      </div>
+      <p class="frame-text">Размещение личной подписи Трампа на валюте — беспрецедентный акт самовозвеличивания, превращающий национальный символ в инструмент персонального брендинга. Демократы назвали это «вульгарным и неамериканским».</p>
+      <div class="frame-sources"><a href="https://www.cnn.com/2026/03/26/politics/trump-signature-paper-currency-treasury" target="_blank" rel="noopener noreferrer" class="source-link">CNN</a> &middot; <a href="https://www.nbcnews.com/politics/donald-trump/signature-appear-paper-currency-dollar-bills-first-sitting-president-rcna265389" target="_blank" rel="noopener noreferrer" class="source-link">NBC News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Euronews / Al Jazeera</span>
+      </div>
+      <p class="frame-text">Euronews назвал решение «спорным первенством». Иностранные аналитики проводят параллели с практиками культа личности, отмечая это как ещё один отход от американских институциональных традиций.</p>
+      <div class="frame-sources"><a href="https://www.euronews.com/culture/2026/03/27/a-controversial-first-donald-trumps-signature-to-appear-on-us-dollar-bills" target="_blank" rel="noopener noreferrer" class="source-link">Euronews</a> &middot; <a href="https://www.aljazeera.com/economy/2026/3/27/trumps-signature-to-appear-on-us-currency-in-first-for-sitting-president" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Подрыв институциональных норм США ускоряет эрозию доверия к доллару как резервной валюте — в долгосрочной перспективе это на руку дедолларизационным усилиям России.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Краткосрочно никакого эффекта: доллар останется доминирующей резервной валютой вне зависимости от того, чья подпись стоит на купюре.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+      </section>
+      <section class="region-section">
+        <h2 class="region-title">🇮🇷 Иран</h2>
+        
+    <article class="event" id="event-5">
+      <div class="event-meta">
+        <span class="region-badge">🇮🇷 Иран</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Израиль нанёс удары по ядерным объектам Ирана в Араке и Йезде</h2>
+      <p class="event-summary">ВВС Израиля поразили тяжеловодный комплекс Шахид Хондаб в Араке и завод по переработке жёлтого кека в Йезде — единственный в Иране объект для обработки сырья для обогащения урана. МАГАТЭ призвало к «военной сдержанности» для предотвращения ядерного инцидента.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / National Review</span>
+      </div>
+      <p class="frame-text">Удары по ядерным объектам — необходимое и давно назревшее действие для окончательного уничтожения пути Ирана к ядерному оружию. Акцент на точности ударов ЦАХАЛа и военных успехах кампании.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/world/race-against-time-destroy-irans-illicit-nuclear-weapons-program-heats-up-amid-fresh-strikes" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a> &middot; <a href="https://www.nationalreview.com/2026/03/the-iran-war-successes-they-dont-want-you-to-hear-about/" target="_blank" rel="noopener noreferrer" class="source-link">National Review</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">PBS NewsHour / Euronews</span>
+      </div>
+      <p class="frame-text">Удары по ядерным объектам создают риск радиационного инцидента и нарушают международное гуманитарное право. Глава МАГАТЭ Гросси призвал к сдержанности. Налицо противоречие между дипломатией и одновременной эскалацией.</p>
+      <div class="frame-sources"><a href="https://www.pbs.org/newshour/world/israel-warns-attacks-on-iran-will-escalate-and-expand-as-trump-says-ceasefire-talks-are-going-very-well" target="_blank" rel="noopener noreferrer" class="source-link">PBS</a> &middot; <a href="https://www.euronews.com/2026/03/27/iran-says-nuclear-facilities-hit-by-strikes-after-israel-warns-attacks-will-escalate" target="_blank" rel="noopener noreferrer" class="source-link">Euronews</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Bloomberg / ООН</span>
+      </div>
+      <p class="frame-text">G7 выступила с совместной декларацией, призвав «немедленно прекратить удары по гражданской инфраструктуре». Bloomberg и Euronews подчёркивают юридические и нераспространенческие риски бомбардировок ядерных объектов в зоне боевых действий.</p>
+      <div class="frame-sources"><a href="https://www.bloomberg.com/news/articles/2026-03-27/us-israel-hit-iran-s-nuclear-facilities-as-tehran-attacks-gulf" target="_blank" rel="noopener noreferrer" class="source-link">Bloomberg</a> &middot; <a href="https://news.un.org/en/story/2026/03/1167207" target="_blank" rel="noopener noreferrer" class="source-link">ООН</a></div>
+    </div>
+
+    <div class="frame" style="background:#fef9e7;border-left:4px solid #b7950b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#b7950b;color:#fff;">ГОСМЕДИА</span>
+        <span class="frame-label">IRNA / Press TV</span>
+      </div>
+      <p class="frame-text">IRNA подтвердило удары по обоим объектам, заявив об отсутствии радиационной угрозы. МИД Ирана пригрозил Израилю «тяжёлой ценой за преступления». Парламент параллельно продвигает закон о пошлинах на проход через Ормузский пролив.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/liveblog/2026/3/27/iran-war-live-trump-delays-attacks-on-iranian-energy-sector-by-10-days" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a> &middot; <a href="https://www.cbsnews.com/live-updates/iran-war-trump-strait-of-hormuz-oil-tanker-israel/" target="_blank" rel="noopener noreferrer" class="source-link">CBS News</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Ослабление ядерного потенциала Ирана снижает риск ядерной эскалации в регионе. Россия укрепляет позиции единственного ядерного партнёра Тегерана, способного помочь с восстановлением.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Прецедент ударов по ядерной инфраструктуре суверенного государства создаёт опасный шаблон, который может быть риторически использован для обоснования давления на российские объекты.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-6">
+      <div class="event-meta">
+        <span class="region-badge">🇮🇷 Иран</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Трамп в третий раз продлил дедлайн по Ормузу — до 6 апреля</h2>
+      <p class="event-summary">Трамп отложил ультиматум Ирану по открытию Ормузского пролива до 6 апреля, одновременно представив 15-пунктный мирный план. Иран отверг план как «односторонний и несправедливый» и выдвинул 5 встречных требований, включая репарации.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / National Review</span>
+      </div>
+      <p class="frame-text">Продление дедлайна — жест доброй воли, сохраняющий дипломатию при максимальном давлении. Fox News отметил, что Иран пропустил несколько танкеров через пролив в качестве «подарка». NR: контроль над Ормузом — «самое мощное оружие Ирана».</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/live-news/us-israel-iran-war-strait-hormuz-updates-march-26" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a> &middot; <a href="https://www.nationalreview.com/2026/03/irans-most-powerful-weapon-keeping-the-market-guessing/" target="_blank" rel="noopener noreferrer" class="source-link">National Review</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">NPR / CBS News</span>
+      </div>
+      <p class="frame-text">Повторные продления обнажают отсутствие стратегии. Рейтинг одобрения Трампа по Ирану — 64% против (опрос Fox News). Нефть выше $120 бьёт по карманам американцев. Параллельные удары по ядерным объектам подрывают дипломатические жесты.</p>
+      <div class="frame-sources"><a href="https://www.npr.org/2026/03/26/nx-s1-5761882/iran-war-peace-conditions" target="_blank" rel="noopener noreferrer" class="source-link">NPR</a> &middot; <a href="https://www.cbsnews.com/live-updates/iran-war-trump-strait-of-hormuz-oil-tanker-israel/" target="_blank" rel="noopener noreferrer" class="source-link">CBS News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Bloomberg / Al Jazeera</span>
+      </div>
+      <p class="frame-text">Bloomberg: Ормуз — решающий театр войны, военный исход вторичен по сравнению с контролем над этой «бутылочным горлышком». ВТО предупредила: конфликт может снизить рост мирового ВВП в 2026 на 0,3%. МЭА назвало ситуацию «величайшим вызовом энергобезопасности в истории».</p>
+      <div class="frame-sources"><a href="https://www.bloomberg.com/opinion/articles/2026-03-27/iran-war-is-now-all-about-the-future-of-the-strait-of-hormuz" target="_blank" rel="noopener noreferrer" class="source-link">Bloomberg</a> &middot; <a href="https://www.aljazeera.com/economy/2026/3/25/us-iran-mediation-what-are-each-sides-demands-and-is-a-deal-possible" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Каждая отсрочка дедлайна — признак нерешительности США. Brent выше $108 наполняет российский бюджет. Длительный конфликт истощает американский военный ресурс.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Планомерное разрушение иранского ракетного арсенала устраняет Иран как стратегический противовес США, на который Москва исторически опиралась.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-7">
+      <div class="event-meta">
+        <span class="region-badge">🇮🇷 Иран</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Вэнс отчитал Нетаньяху за невыполненные обещания по смене режима</h2>
+      <p class="event-summary">Вице-президент Вэнс в жёстком разговоре указал Нетаньяху на довоенные обещания «лёгкой войны» и народного восстания в Иране, которые не оправдались. Вэнс назначен ведущим переговорщиком по мирному процессу. Разведка США и Моссад считают смену режима «маловероятной».</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">The Federalist / National Review</span>
+      </div>
+      <p class="frame-text">The Federalist: Израиль «втянул» администрацию Трампа в войну, и принцип America First требует противиться ловушкам малых союзников. NR трактует напряжённость Вэнс–Нетаньяху как здоровый знак стратегической ясности.</p>
+      <div class="frame-sources"><a href="https://thefederalist.com/2026/03/03/how-israel-chain-ganged-the-trump-administration-into-war-against-iran/" target="_blank" rel="noopener noreferrer" class="source-link">The Federalist</a> &middot; <a href="https://www.axios.com/2026/03/27/vance-iran-peace-talks" target="_blank" rel="noopener noreferrer" class="source-link">Axios</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Axios / Democracy Now</span>
+      </div>
+      <p class="frame-text">Провал разведоценок обнажает отсутствие серьёзного плана иранского народного восстания. Democracy Now акцентирует отчаяние иранских гражданских и отсутствие политического горизонта. Цель смены режима — юридически сомнительна и стратегически несостоятельна.</p>
+      <div class="frame-sources"><a href="https://www.axios.com/2026/03/27/vance-iran-peace-talks" target="_blank" rel="noopener noreferrer" class="source-link">Axios</a> &middot; <a href="https://www.democracynow.org/2026/3/16/naghmeh_sohrabi_amir_ahmadi_arian" target="_blank" rel="noopener noreferrer" class="source-link">Democracy Now</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Times of Israel / Al Jazeera</span>
+      </div>
+      <p class="frame-text">Times of Israel даёт детали звонка: Нетаньяху также разочарован тем, что Моссад не обеспечил обещанного восстания. Al Jazeera: вся цель войны — израильская смена режима; переход от Байдена к Трампу снял последние дипломатические предохранители.</p>
+      <div class="frame-sources"><a href="https://www.timesofisrael.com/liveblog-march-27-2026/" target="_blank" rel="noopener noreferrer" class="source-link">Times of Israel</a> &middot; <a href="https://www.aljazeera.com/news/2026/3/3/as-bombing-continues-israels-war-aim-in-iran-becomes-clear-regime-change" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Раскол между США и Израилем ослабляет западную коалицию. Провал стратегии смены режима подтверждает российский тезис о невозможности навязывания порядка извне.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Назначение Вэнса ведущим переговорщиком может привести к более реалистичной и эффективной стратегии завершения войны — что лишит Россию выгод от затяжного конфликта.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-8">
+      <div class="event-meta">
+        <span class="region-badge">🇮🇷 Иран</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Число жертв на Ближнем Востоке превысило 3 000 за месяц войны</h2>
+      <p class="event-summary">Более 1 900 погибших в Иране, 1 100 в Ливане, 18 в Израиле, 13 американских военнослужащих. ООН требует расследования удара по начальной школе на юге Ирана. Пентагон направляет 3 000 десантников 82-й дивизии в регион.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fox News / NY Post</span>
+      </div>
+      <p class="frame-text">США и Израиль проводят точную кампанию по нейтрализации военного потенциала Ирана. 13 погибших американских героев отдали жизнь, защищая родину от иранского терроризма.</p>
+      <div class="frame-sources"><a href="https://www.foxnews.com/category/world/conflicts/iran" target="_blank" rel="noopener noreferrer" class="source-link">Fox News</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Democracy Now / PBS</span>
+      </div>
+      <p class="frame-text">Ошеломляющие жертвы среди мирного населения, включая бомбардировку школы, требуют немедленного прекращения огня. Война, начатая без одобрения Конгресса, создаёт гуманитарную катастрофу на всём Ближнем Востоке.</p>
+      <div class="frame-sources"><a href="https://www.pbs.org/newshour/world/gazas-ceasefire-had-momentum-now-some-fear-a-new-war-in-iran-will-distract-the-world" target="_blank" rel="noopener noreferrer" class="source-link">PBS</a> &middot; <a href="https://www.democracynow.org/2026/3/27/headlines" target="_blank" rel="noopener noreferrer" class="source-link">Democracy Now</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Al Jazeera / ООН</span>
+      </div>
+      <p class="frame-text">Международные СМИ подчёркивают: худший торговый разрыв за 80 лет. Верховный комиссар ООН по правам человека требует расследования гибели мирных жителей. ОЭСР: инфляция в G20 вырастет на 1,2 п.п. из-за конфликта.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/liveblog/2026/3/27/iran-war-live-trump-delays-attacks-on-iranian-energy-sector-by-10-days" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a> &middot; <a href="https://news.un.org/en/story/2026/03/1167207" target="_blank" rel="noopener noreferrer" class="source-link">ООН</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Масштаб жертв формирует глобальный антиамериканский нарратив, который Россия использует для дипломатической изоляции Запада в ООН и на площадках Глобального Юга.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Гуманитарная катастрофа провоцирует рост цен на продовольствие и логистических издержек. Параллели с Украиной нежелательны для Москвы в информационном пространстве.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+      </section>
+      <section class="region-section">
+        <h2 class="region-title">🇪🇺 Европа</h2>
+        
+    <article class="event" id="event-9">
+      <div class="event-meta">
+        <span class="region-badge">🇪🇺 Европа</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Худший энергетический кризис Европы с 2022 года на фоне войны в Иране</h2>
+      <p class="event-summary">Brent превысил $106/барр., TTF удвоился до €60/МВт·ч. Газовые хранилища Европы — 46 млрд куб. м, намного ниже прошлогодних уровней. Иранский удар дронами по катарскому СПГ-заводу Рас-Лаффан ещё больше сократил поставки. Экстренное заседание Еврогруппы.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Bloomberg / Foreign Policy</span>
+      </div>
+      <p class="frame-text">Кризис обнажает стратегическую близорукость преждевременного отказа Европы от ядерной энергетики и собственной добычи. Отмена Германией закона о теплоэнергетическом переходе за дни до войны — подтверждение правоты скептиков. Помощь должна идти через снижение налогов, а не вмешательство ЕС в рынок.</p>
+      <div class="frame-sources"><a href="https://www.bloomberg.com/opinion/articles/2026-03-24/iran-war-energy-price-shock-is-getting-very-real-in-europe" target="_blank" rel="noopener noreferrer" class="source-link">Bloomberg</a> &middot; <a href="https://foreignpolicy.com/2026/03/25/europe-iran-energy-nuclear-crisis-leyen-macron/" target="_blank" rel="noopener noreferrer" class="source-link">Foreign Policy</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Euronews / Bruegel</span>
+      </div>
+      <p class="frame-text">Кризис доказывает долгосрочную цену зависимости от ископаемого топлива и делает зелёный переход ещё более актуальным. Экстренные налоговые льготы — пластырь. Еврокомиссар Йоргенсен: меры должны быть «адресными и не тормозить чистую энергетику».</p>
+      <div class="frame-sources"><a href="https://www.euronews.com/2026/03/22/europes-response-to-the-relentless-surge-in-energy-and-fuel-costs-from-the-war-in-iran" target="_blank" rel="noopener noreferrer" class="source-link">Euronews</a> &middot; <a href="https://www.bruegel.org/first-glance/how-will-iran-conflict-hit-european-energy-markets" target="_blank" rel="noopener noreferrer" class="source-link">Bruegel</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Al Jazeera / Atlantic Council</span>
+      </div>
+      <p class="frame-text">Al Jazeera: уязвимость Европы — симптом американского военного авантюризма. Atlantic Council: диверсификация после 2022 года создала буфер — но никакая диверсификация не спасает от закрытия Ормуза.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/video/counting-the-cost/2026/3/26/is-europe-heading-to-an-energy-crisis" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a> &middot; <a href="https://www.atlanticcouncil.org/dispatches/how-the-iran-war-could-trigger-a-european-energy-crisis/" target="_blank" rel="noopener noreferrer" class="source-link">Atlantic Council</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Энергокризис возрождает дискуссию о диверсификации поставок. У России появляется переговорный ресурс для возобновления части поставок через третьи страны.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Кризис ускоряет европейский разворот к ядерной энергетике и ВИЭ. В среднесрочной перспективе Европа ещё сильнее сократит зависимость от российских углеводородов.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-10">
+      <div class="event-meta">
+        <span class="region-badge">🇪🇺 Европа</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Соглашение ЕС–Меркосур вступает в силу 1 мая в обход Европарламента</h2>
+      <p class="event-summary">Еврокомиссия уведомила Меркосур, что торговое соглашение на 700 млн человек и 25% мирового ВВП (переговоры шли 25 лет) применяется временно с 1 мая. Решение обходит голосование Европарламента (334–324), передавшего вопрос в Суд ЕС. Франция и Польша против.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Fortune / Washington Times</span>
+      </div>
+      <p class="frame-text">Стратегический геополитический императив — диверсификация торговли ЕС от Китая и непредсказуемых США эпохи Трампа. Готовность Комиссии обойти парламентские процедуры ради экономической выгоды — прагматичное лидерство.</p>
+      <div class="frame-sources"><a href="https://fortune.com/2026/03/23/eu-mercosur-deal-25-years-negotiatiations/" target="_blank" rel="noopener noreferrer" class="source-link">Fortune</a> &middot; <a href="https://www.washingtontimes.com/news/2026/mar/23/mercosur-free-trade-deal-start-may-1-linking-700-million-people/" target="_blank" rel="noopener noreferrer" class="source-link">Washington Times</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">EFFAT / Foreign Policy</span>
+      </div>
+      <p class="frame-text">Собственная оценка Комиссии: выигрыш ВВП +0,05% к 2040 — ничтожный. Европейские фермеры столкнутся с конкурентами без экологических и трудовых стандартов. Обход решения Европарламента — антидемократический шаг. Профсоюзы EFFAT назвали это «экологическим и социальным демпингом».</p>
+      <div class="frame-sources"><a href="https://effat.org/in-the-spotlight/eu-mercosur-agreement-betrays-european-farmers-workers-consumers-and-the-environment/" target="_blank" rel="noopener noreferrer" class="source-link">EFFAT</a> &middot; <a href="https://foreignpolicy.com/2026/01/09/european-union-eu-mercosur-trade-deal-farmers-environment-protests-tariffs/" target="_blank" rel="noopener noreferrer" class="source-link">Foreign Policy</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Euronews / US News</span>
+      </div>
+      <p class="frame-text">Латиноамериканские правительства приветствуют соглашение. Юридический спор (запрос в Суд ЕС) наблюдается за рубежом как уникальная конституционная драма ЕС. Оба блока конкурируют с Китаем за влияние на критическое сырьё Латинской Америки.</p>
+      <div class="frame-sources"><a href="https://www.euronews.com/my-europe/2026/03/23/eu-says-mercosur-deal-set-for-provisional-application-from-1-may" target="_blank" rel="noopener noreferrer" class="source-link">Euronews</a> &middot; <a href="https://www.usnews.com/news/top-news/articles/2026-03-23/eu-mercosur-trade-accord-to-apply-provisionally-from-may-1" target="_blank" rel="noopener noreferrer" class="source-link">US News</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Рост напряжённости ЕС–Латинская Америка и внутренние расколы ЕС по торговле создают ниши для российской дипломатии в регионе.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Успешная торговая интеграция ЕС с Латинской Америкой укрепляет западный экономический блок и снижает зависимость Европы от других поставщиков.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-11">
+      <div class="event-meta">
+        <span class="region-badge">🇪🇺 Европа</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">Европарламент разблокировал цифровой евро после месяцев тупика</h2>
+      <p class="event-summary">Докладчик Наваррете (ЕНП) отозвал позицию «только офлайн», устранив последнее парламентское препятствие. Цифровой евро будет работать онлайн и офлайн с лимитом €3 000–4 000 на человека. ЕЦБ планирует технические стандарты к лету 2026, первый выпуск возможен в 2029. Петиция против проекта набрала 388 000+ подписей.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">PYMNTS / dlacalle.com</span>
+      </div>
+      <p class="frame-text">Цифровой евро рискует выдавить коммерческие банки, перетянув депозиты в ЕЦБ и ограничив кредитование. Банкиры из Crédit Mutuel и BNP Paribas Fortis назвали его «излишним». Сенат США запретил розничные CBDC до 2030 — поучительный контрпример.</p>
+      <div class="frame-sources"><a href="https://www.pymnts.com/cbdc/2026/digital-euros-future-unclear-as-key-vote-approaches/" target="_blank" rel="noopener noreferrer" class="source-link">PYMNTS</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Euronews / Electronic Payments Intl</span>
+      </div>
+      <p class="frame-text">Неевропейские компании обрабатывают почти две трети карточных транзакций еврозоны; 13 стран полностью зависят от американских платёжных систем. В эпоху торговых войн — сокращение зависимости от Visa и Mastercard — стратегический императив монетарного суверенитета.</p>
+      <div class="frame-sources"><a href="https://www.euronews.com/my-europe/2026/03/27/eu-parliament-unblocks-key-political-hurdle-in-digital-euro-negotiations" target="_blank" rel="noopener noreferrer" class="source-link">Euronews</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">CNIL / CCN</span>
+      </div>
+      <p class="frame-text">Европа движется против американского течения: Трамп активно против CBDC. CNIL предупреждает: архитектура онлайн/офлайн создаёт риски реидентификации, которые GDPR не решает. ЦБ Азии и Глобального Юга наблюдают за опытом как за моделью и одновременно уроком.</p>
+      <div class="frame-sources"><a href="https://www.cnil.fr/en/digital-euro-what-stake-privacy-and-personal-data-protection" target="_blank" rel="noopener noreferrer" class="source-link">CNIL</a> &middot; <a href="https://www.ccn.com/education/crypto/does-digital-euro-put-privacy-at-risk-patrick-schueffel-reveals-hidden-concerns/" target="_blank" rel="noopener noreferrer" class="source-link">CCN</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Продвижение цифрового евро легитимизирует CBDC и усиливает позицию цифрового рубля как инструмента обхода санкций.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Сильный цифровой евро как альтернатива доллару не устраняет санкции и может усложнить схемы расчётов через незападные валюты.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-12">
+      <div class="event-meta">
+        <span class="region-badge">🇪🇺 Европа</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">ЕС реформировал правила банкротства банков: защита вкладчиков до €100 000</h2>
+      <p class="event-summary">Европарламент принял реформу директив BRRD, SRMR и DGSD. Пакет распространяет процедуры урегулирования на малые и средние банки, повышает гарантии вкладов до €100 000 (до €2,5 млн для ипотечных), обязывает акционеров и кредиторов покрыть первые 8% убытков.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Европарламент / EUNews.it</span>
+      </div>
+      <p class="frame-text">Реформа закрепляет рыночную дисциплину: акционеры и кредиторы — не налогоплательщики — первыми несут убытки. Однако механизм «bridge the gap» для малых банков может ослабить стимулы для разумного управления.</p>
+      <div class="frame-sources"><a href="https://www.europarl.europa.eu/news/en/press-room/20260323IPR38827/new-rules-to-address-bank-failures-protecting-taxpayers-and-depositors" target="_blank" rel="noopener noreferrer" class="source-link">Европарламент</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Cyprus Mail / European Times</span>
+      </div>
+      <p class="frame-text">Докладчик S&amp;D Тинальи: «Решительное улучшение» — коррекция модели 2008 года, когда расплачивались налогоплательщики. Малый бизнес, муниципалитеты и розничные вкладчики получили приоритет. Шаг к настоящему Банковскому союзу.</p>
+      <div class="frame-sources"><a href="https://cyprus-mail.com/2026/03/27/smes-and-retail-savers-to-get-stronger-protection-in-bank-reforms" target="_blank" rel="noopener noreferrer" class="source-link">Cyprus Mail</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">European.express / Chambers</span>
+      </div>
+      <p class="frame-text">Фонды DGS ЕС — €79 млрд против €8,6 трлн покрытых вкладов. Коэффициент покрытия будет проверен, если энергокризис обрушит европейские кредиторы. Неевропейские регуляторы изучают модель как шаблон для управления банкротствами без суверенных bailout.</p>
+      <div class="frame-sources"><a href="https://www.european.express/2026/03/26/new-rules-to-address-bank-failures-protecting-taxpayers-and-depositors/" target="_blank" rel="noopener noreferrer" class="source-link">European.express</a> &middot; <a href="https://practiceguides.chambers.com/practice-guides/banking-regulation-2026/eu/trends-and-developments/O23333" target="_blank" rel="noopener noreferrer" class="source-link">Chambers</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Укрепление банковской системы Европы снижает риск финансовой паники, которая бьёт и по российским торговым партнёрам. Стабильная Европа выгоднее для России.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Более устойчивая европейская банковская система укрепляет западный блок и снижает уязвимости, которые Москва могла бы использовать.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+      </section>
+      <section class="region-section">
+        <h2 class="region-title">🇨🇳 Китай</h2>
+        
+    <article class="event" id="event-13">
+      <div class="event-meta">
+        <span class="region-badge">🇨🇳 Китай</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Китай открыл два торговых расследования против США перед майским саммитом</h2>
+      <p class="event-summary">Минкоммерции КНР запустило два встречных расследования в ответ на американские ограничения на китайский экспорт. Обе стороны используют зонды как торговые козыри при сохранении перемирия с октября 2025. Трамп подтвердил визит в Пекин 14–15 мая.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Bloomberg / Washington Times</span>
+      </div>
+      <p class="frame-text">Ответные зонды Китая подтверждают: Пекин не способен играть по правилам. Предстоящий саммит должен дать исполнимые уступки, а не фото для протокола, позволяющее Китаю заявить о победе при сохранении хищнических практик.</p>
+      <div class="frame-sources"><a href="https://www.bloomberg.com/news/articles/2026-03-27/china-retaliates-with-trade-barrier-probes-against-the-us" target="_blank" rel="noopener noreferrer" class="source-link">Bloomberg</a> &middot; <a href="https://www.washingtontimes.com/news/2026/mar/27/china-retaliates-trade-probes-us/" target="_blank" rel="noopener noreferrer" class="source-link">Washington Times</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Boston Globe / SCMP</span>
+      </div>
+      <p class="frame-text">Торговая война так и не закончилась — лишь приостановилась. Оба правительства ставят внутриполитический пиар выше сотрудничества, вредя потребителям и разрушая цепочки поставок, уже подорванные иранским конфликтом.</p>
+      <div class="frame-sources"><a href="https://www.bostonglobe.com/2026/03/27/business/china-investigations-us-trade-practices/" target="_blank" rel="noopener noreferrer" class="source-link">Boston Globe</a> &middot; <a href="https://www.scmp.com/economy/global-economy/article/3348193/china-launches-investigations-us-trade-practices-why-now" target="_blank" rel="noopener noreferrer" class="source-link">SCMP</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">BNN Bloomberg / Al-Monitor</span>
+      </div>
+      <p class="frame-text">Оба расследования привязаны к майскому саммиту — ни одна сторона не стремится к немедленной эскалации. ЕС и АСЕАН с тревогой наблюдают: новые поводы для тарифов могут ударить по глобальным цепочкам поставок, частично перенесённым из Китая.</p>
+      <div class="frame-sources"><a href="https://www.bnnbloomberg.ca/tariffs/2026/03/27/china-opens-investigations-into-us-trade-practices-in-response-to-trump-tariff-moves/" target="_blank" rel="noopener noreferrer" class="source-link">BNN Bloomberg</a></div>
+    </div>
+
+    <div class="frame" style="background:#fef9e7;border-left:4px solid #b7950b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#b7950b;color:#fff;">ГОСМЕДИА</span>
+        <span class="frame-label">Global Times / China.org</span>
+      </div>
+      <p class="frame-text">Расследования КНР — пропорциональный и законный ответ на американский односторонний курс, нарушающий нормы ВТО. Пекин защищает законные интересы и готов к конструктивному диалогу на предстоящем саммите.</p>
+      <div class="frame-sources"><a href="https://www.globaltimes.cn/page/202603/1357713.shtml" target="_blank" rel="noopener noreferrer" class="source-link">Global Times</a> &middot; <a href="http://www.china.org.cn/2026-03/27/content_118406465.shtml" target="_blank" rel="noopener noreferrer" class="source-link">China.org.cn</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Торговые проблемы США и Китая отвлекают обе экономики от давления на Россию. Напряжённость повышает стратегическую ценность России для Пекина.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Если Трамп и Си достигнут широкого соглашения на саммите, они могут согласовать ужесточение давления на Россию как элемент сделки.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-14">
+      <div class="event-meta">
+        <span class="region-badge">🇨🇳 Китай</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Китай задержал 70 панамских судов в ответ на конфликт вокруг Канала</h2>
+      <p class="event-summary">С 8 марта КНР задержала около 70 судов под панамским флагом после аннулирования Панамой концессии CK Hutchison под давлением США. Федеральная морская комиссия США назвала инспекции «сознательной местью». Японские судовладельцы (39% задержаний) пострадали непропорционально.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">gCaptain / FMC</span>
+      </div>
+      <p class="frame-text">Китай использует портовые инспекции как политическое оружие — экономическая война, подтверждающая опасения США по поводу контроля КНР над глобальной морской инфраструктурой. Решение по Панамскому каналу было правильным и необходимым.</p>
+      <div class="frame-sources"><a href="https://gcaptain.com/china-is-escalating-panama-port-dispute-with-surge-in-ship-detentions-u-s-regulator-warns/" target="_blank" rel="noopener noreferrer" class="source-link">gCaptain</a> &middot; <a href="https://www.fmc.gov/ftdo/statement-of-chairman-dibella-on-chinas-detention-of-panama-flagged-vessels/" target="_blank" rel="noopener noreferrer" class="source-link">FMC</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Newsweek / Semafor</span>
+      </div>
+      <p class="frame-text">Конкуренция великих держав превращает глобальные коммуникации в оружие, страдают нейтральные стороны. Японские судовладельцы, не связанные со спором, несут 39% задержаний. Вопрос: учитывал ли Вашингтон международное торговое право при вытеснении китайских операторов.</p>
+      <div class="frame-sources"><a href="https://www.newsweek.com/china-detains-more-panama-linked-ships-canal-fallout-11744561" target="_blank" rel="noopener noreferrer" class="source-link">Newsweek</a> &middot; <a href="https://www.semafor.com/article/03/27/2026/china-detains-panama-flagged-ships" target="_blank" rel="noopener noreferrer" class="source-link">Semafor</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Container Magazine</span>
+      </div>
+      <p class="frame-text">Балкеры и старые суда — главные мишени: у них легче найти мелкие нарушения при инспекции. 40% задержаний затрагивают японских владельцев — системная уязвимость коммерческой регистрации судов в геополитических спорах.</p>
+      <div class="frame-sources"><a href="https://container-mag.com/2026/03/27/china-panama-flag-detentions-japanese-shipowners/" target="_blank" rel="noopener noreferrer" class="source-link">Container Magazine</a></div>
+    </div>
+
+    <div class="frame" style="background:#fef9e7;border-left:4px solid #b7950b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#b7950b;color:#fff;">ГОСМЕДИА</span>
+        <span class="frame-label">МИД КНР / Xinhua</span>
+      </div>
+      <p class="frame-text">МИД КНР: критика США «раскрывает заговор Вашингтона по захвату контроля над каналом». Портовые инспекции — рутинная проверка безопасности мореплавания, а не политическая акция.</p>
+      <div class="frame-sources"><a href="https://www.fmprc.gov.cn/mfa_eng/xw/fyrbt/202603/t20260327_11882665.html" target="_blank" rel="noopener noreferrer" class="source-link">МИД КНР</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Китайское использование портовых инспекций как рычага давления нормализует практику экономического принуждения, которую Запад критикует и у России. Прецедент размывает международные «правила».</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Логистическая нестабильность повышает фрахтовые ставки и усложняет движение российских товаров через третьи страны.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-15">
+      <div class="event-meta">
+        <span class="region-badge">🇨🇳 Китай</span>
+        <span class="signal-badge" style="background:#f39c12;color:#fff;">ВАЖНО</span>
+      </div>
+      <h2 class="event-headline">Филиппины и Франция подписали военный пакт на фоне провокаций КНР</h2>
+      <p class="event-summary">Филиппины подписали с Францией соглашение о статусе войск (VFA) — первый подобный пакт с европейской страной — через день после «небезопасного и непрофессионального манёвра» китайского фрегата против филиппинского корабля у острова Титу. Франция присоединилась к оборонной сети Манилы (США, Австралия, Япония, Новая Зеландия).</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Epoch Times / Bloomberg</span>
+      </div>
+      <p class="frame-text">VFA Филиппины–Франция расширяет архитектуру сдерживания свободного мира в Индо-Тихоокеанском регионе. Вступление Франции сигнализирует: Европа осознаёт, что китайская морская агрессия — глобальная угроза.</p>
+      <div class="frame-sources"><a href="https://www.theepochtimes.com/world/philippines-signs-military-pact-with-france-amid-south-china-sea-tensions-6004490" target="_blank" rel="noopener noreferrer" class="source-link">Epoch Times</a> &middot; <a href="https://www.bloomberg.com/news/articles/2026-03-26/france-philippines-sign-military-agreement-amid-china-tensions" target="_blank" rel="noopener noreferrer" class="source-link">Bloomberg</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">Baird Maritime</span>
+      </div>
+      <p class="frame-text">Пакт — законное осуществление суверенитета Филиппин в ответ на документированное китайское принуждение. Многосторонний подход, включая европейских партнёров — необходимый и соразмерный ответ. Ратификация ещё предстоит.</p>
+      <div class="frame-sources"><a href="https://www.bairdmaritime.com/security/naval/philippines-and-france-sign-defence-pact-as-tensions-with-china-persist" target="_blank" rel="noopener noreferrer" class="source-link">Baird Maritime</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">The Star (Малайзия)</span>
+      </div>
+      <p class="frame-text">Пакт отражает «стратегию ежа» Манилы — максимально широкая коалиция. Участие Франции продолжает европейский интерес к безопасности ИТР после AUKUS. Аналитики: калиброванное сдерживание, не эскалация.</p>
+      <div class="frame-sources"><a href="https://www.thestar.com.my/aseanplus/aseanplus-news/2026/03/27/philippines-and-france-sign-military-pact" target="_blank" rel="noopener noreferrer" class="source-link">The Star</a></div>
+    </div>
+
+    <div class="frame" style="background:#fef9e7;border-left:4px solid #b7950b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#b7950b;color:#fff;">ГОСМЕДИА</span>
+        <span class="frame-label">China Daily / CGTN</span>
+      </div>
+      <p class="frame-text">Пекин: VFA — доказательство «внешнего вмешательства», дестабилизирующего региональный мир. China Daily: Филиппины «несут ответственность» за напряжённость в ЮКМ. Европейское военное участие — инструмент западной геополитической манипуляции.</p>
+      <div class="frame-sources"><a href="https://global.chinadaily.com.cn/a/202603/20/WS69bca381a310d6866eb3ed98.html" target="_blank" rel="noopener noreferrer" class="source-link">China Daily</a> &middot; <a href="https://news.cgtn.com/news/2026-03-27/VHJhbnNjcmlwdDg5ODUz/index.html" target="_blank" rel="noopener noreferrer" class="source-link">CGTN</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Расширение западного присутствия в ИТР заставляет Китай сосредоточиться на своём периметре, снижая внимание Пекина к украинскому вопросу.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Укрепление натовско-тихоокеанских связей формирует глобальную сеть сдерживания, которая может быть направлена и против России.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+
+    <article class="event" id="event-16">
+      <div class="event-meta">
+        <span class="region-badge">🇨🇳 Китай</span>
+        <span class="signal-badge" style="background:#e74c3c;color:#fff;">ГОРЯЧО</span>
+      </div>
+      <h2 class="event-headline">Саммит Трамп–Си подтверждён на 14–15 мая в Пекине</h2>
+      <p class="event-summary">Белый дом подтвердил визит Трампа в Пекин 14–15 мая, перенесённый с конца марта из-за войны в Иране. Ответный визит Си в Вашингтон запланирован на вторую половину 2026. Более 80% иранского нефтяного экспорта идёт в Китай — Пекин косвенно заинтересован в урегулировании.</p>
+      <div class="frames-grid">
+        
+    <div class="frame" style="background:#fdf0ef;border-left:4px solid #c0392b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#c0392b;color:#fff;">КОНСЕРВАТОРЫ</span>
+        <span class="frame-label">Al Jazeera / CNBC</span>
+      </div>
+      <p class="frame-text">Саммит — возможность надавить на Си по Тайваню, Ормузу, фентанилу и конкретным торговым уступкам. Аналитики предупреждают: Си будет добиваться престижа без содержательных уступок — перемирие должно стать исполнимым соглашением.</p>
+      <div class="frame-sources"><a href="https://www.aljazeera.com/news/2026/3/25/trump-to-visit-xi-jinping-in-china-on-may-14-and-15-after-iran-war-delay" target="_blank" rel="noopener noreferrer" class="source-link">Al Jazeera</a> &middot; <a href="https://www.cnbc.com/2026/03/25/trump-xi-beijing-china-summit.html" target="_blank" rel="noopener noreferrer" class="source-link">CNBC</a></div>
+    </div>
+
+    <div class="frame" style="background:#eaf3fb;border-left:4px solid #2471a3;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#2471a3;color:#fff;">ЛИБЕРАЛЫ</span>
+        <span class="frame-label">PBS NewsHour / NBC News</span>
+      </div>
+      <p class="frame-text">Критики опасаются, что транзакционный подход Трампа пожертвует Тайванем, правами человека и технологическим размежеванием ради сельскохозяйственных сделок, приносящих внутриполитические очки, но игнорирующих структурные риски.</p>
+      <div class="frame-sources"><a href="https://www.pbs.org/newshour/politics/after-delay-due-to-iran-war-trump-will-travel-to-beijing-for-rescheduled-china-trip-in-may" target="_blank" rel="noopener noreferrer" class="source-link">PBS</a></div>
+    </div>
+
+    <div class="frame" style="background:#eafaf1;border-left:4px solid #117a65;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#117a65;color:#fff;">МЕЖДУНАРОДНЫЕ</span>
+        <span class="frame-label">Washington Post / Modern Diplomacy</span>
+      </div>
+      <p class="frame-text">АСЕАН, ЕС и страны Залива следят: создаст ли саммит рамку для урегулирования иранского кризиса. Закрытие Ормуза разрушает глобальные энергорынки, а сигналы по тарифам после мая перестроят цепочки поставок.</p>
+      <div class="frame-sources"><a href="https://www.washingtonpost.com/national-security/2026/03/16/trump-xi-summit-delayed-iran-hormuz-shipping/" target="_blank" rel="noopener noreferrer" class="source-link">Washington Post</a> &middot; <a href="https://moderndiplomacy.eu/2026/03/26/trump-to-meet-xi-in-china-this-may-amid-iran-war-fallout/" target="_blank" rel="noopener noreferrer" class="source-link">Modern Diplomacy</a></div>
+    </div>
+
+    <div class="frame" style="background:#fef9e7;border-left:4px solid #b7950b;">
+      <div class="frame-header">
+        <span class="camp-badge" style="background:#b7950b;color:#fff;">ГОСМЕДИА</span>
+        <span class="frame-label">МИД КНР / Xinhua</span>
+      </div>
+      <p class="frame-text">Пекин: подтверждение саммита — признание терпеливой и принципиальной дипломатии Китая. Xinhua транслирует уверенность и равенство — не срочность. МИД: «Дипломатия на уровне глав государств играет незаменимую роль».</p>
+      <div class="frame-sources"><a href="https://www.fmprc.gov.cn/mfa_eng/xw/fyrbt/202603/t20260327_11882665.html" target="_blank" rel="noopener noreferrer" class="source-link">МИД КНР</a> &middot; <a href="https://www.usnews.com/news/world/articles/2026-03-26/china-willing-to-strengthen-economic-trade-cooperation-with-us" target="_blank" rel="noopener noreferrer" class="source-link">Xinhua/US News</a></div>
+    </div>
+      </div>
+      
+    <div class="russia-block">
+      <div class="russia-header">
+        <span class="russia-flag">🇷🇺</span>
+        <span class="russia-title">Россия: независимый анализ</span>
+      </div>
+      <div class="russia-grid">
+        
+        <div class="russia-pro">
+          <span class="russia-label pro-label">+ Возможности</span>
+          <p>Пока Трамп и Си торгуются, Россия остаётся незаменимым третьим игроком в евразийской геополитике.</p>
+        </div>
+        
+        <div class="russia-contra">
+          <span class="russia-label contra-label">− Риски</span>
+          <p>Если Трамп предложит Китаю смягчение торгового давления в обмен на ограничение поддержки России — саммит может стать поворотным для сокращения китайско-российского сотрудничества.</p>
+        </div>
+      </div>
+    </div>
+    </article>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <p>Фрейм-Компаратор &middot; Выпуск от 2026-03-28, 07:07:20 UTC</p>
+    <p>ИИ-анализ медиапространства. Всегда проверяйте первоисточники.</p>
+    <p><a href="/archive/">Архив выпусков</a></p>
+  </footer>
+</body>
+</html>
